@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生活超能力蛇梯棋｜溫暖日常團體遊戲</title>
+  <style>
+    /* ==========================================================================
+       一、莫蘭迪療癒色彩變數與基礎排版（禁止使用新細明體，全面採用圓潤無襯線字體）
+       ========================================================================== */
+    :root {
+      --bg-cream: #F8F4EC;         /* 溫暖米白畫布 */
+      --bg-card: #FFFDF9;          /* 卡片柔白 */
+      --bg-panel: #F2ECE1;         /* 側邊欄燕麥底 */
+      --text-main: #2E2B28;        /* 深炭暖黑（高對比好閱讀） */
+      --text-sub: #5E5852;         /* 溫暖深灰褐 */
+      --border-soft: #DFD6C7;      /* 柔和邊框 */
+
+      /* 三色任務卡莫蘭迪配色 */
+      --blue-bg: #E4EEF5;
+      --blue-accent: #5C83A3;
+      --blue-dark: #2C4C66;
+
+      --yellow-bg: #FAF0D7;
+      --yellow-accent: #C79A3B;
+      --yellow-dark: #634912;
+
+      --green-bg: #E5EFE5;
+      --green-accent: #688D6B;
+      --green-dark: #2B4B2E;
+
+      /* 特殊機關色 */
+      --ladder-accent: #9A6E42;
+      --slide-accent: #C47461;
+      --start-bg: #EFE6F4;
+      --goal-bg: #FBE9CE;
+
+      /* 道具區溫暖色系 */
+      --props-accent: #7A6E8E;
+      --props-dark: #574C69;
+
+      --shadow-soft: 0 8px 24px rgba(62, 52, 42, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', '微軟正黑體', 'PingFang TC', 'Heiti TC', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       二、頂部導覽列
+       ========================================================================== */
+    .top-bar {
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 9px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.3rem, 1.9vw, 1.8rem);
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: clamp(0.92rem, 1.05vw, 1.08rem);
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 2px solid var(--border-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-tool:hover {
+      background: #E9E0D1;
+    }
+
+    /* ==========================================================================
+       三、主遊戲畫面佈局（左側 30 格棋盤 + 右側控制與道具區）
+       ========================================================================== */
+    .main-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr minmax(360px, 31vw);
+      gap: 16px;
+      padding: 14px 20px;
+      max-width: 1920px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+    }
+
+    .board-wrapper {
+      background: var(--bg-card);
+      border: 3px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 540px;
+    }
+
+    .board-area {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    #board-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .tile {
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(94, 88, 82, 0.16);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+      min-height: 80px;
+    }
+
+    .tile.tile-blue   { background-color: var(--blue-bg); border-color: rgba(92, 131, 163, 0.35); }
+    .tile.tile-yellow { background-color: var(--yellow-bg); border-color: rgba(199, 154, 59, 0.38); }
+    .tile.tile-green  { background-color: var(--green-bg); border-color: rgba(104, 141, 107, 0.35); }
+    .tile.tile-start  { background-color: var(--start-bg); border-color: #B49EC4; }
+    .tile.tile-goal   { background-color: var(--goal-bg); border-color: #D8A14B; }
+    .tile.tile-ladder { box-shadow: inset 0 0 0 2px rgba(154, 110, 66, 0.35); }
+    .tile.tile-slide  { box-shadow: inset 0 0 0 2px rgba(196, 116, 97, 0.35); }
+
+    .tile.tile-active-step {
+      box-shadow: 0 0 0 4px #D98A4E, 0 8px 18px rgba(217, 138, 78, 0.3);
+      transform: scale(1.02);
+    }
+
+    .tile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .tile-num-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tile-num {
+      font-size: clamp(1.02rem, 1.3vw, 1.32rem);
+      font-weight: 800;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 1px 8px;
+      border-radius: 8px;
+      line-height: 1.25;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .tile-arrow {
+      font-size: 1rem;
+      font-weight: 800;
+      color: rgba(46, 43, 40, 0.55);
+    }
+
+    .tile-badge {
+      font-size: clamp(0.74rem, 0.88vw, 0.9rem);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .badge-blue   { background: var(--blue-accent); color: #fff; }
+    .badge-yellow { background: var(--yellow-accent); color: #fff; }
+    .badge-green  { background: var(--green-accent); color: #fff; }
+    .badge-ladder { background: var(--ladder-accent); color: #fff; }
+    .badge-slide  { background: var(--slide-accent); color: #fff; }
+    .badge-start  { background: #7D6891; color: #fff; }
+    .badge-goal   { background: #C68328; color: #fff; }
+
+    .tokens-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 4px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .board-token {
+      width: clamp(25px, 2.15vw, 33px);
+      height: clamp(25px, 2.15vw, 33px);
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #8A7F73;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.98rem, 1.3vw, 1.3rem);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .board-token.is-current {
+      border-color: #D46A43;
+      box-shadow: 0 0 0 3px rgba(212, 106, 67, 0.35), 0 4px 10px rgba(0, 0, 0, 0.22);
+      transform: scale(1.16);
+      z-index: 12;
+    }
+
+    .board-token.hopping {
+      animation: tokenHop 0.32s ease;
+    }
+
+    @keyframes tokenHop {
+      0%   { transform: scale(1.16) translateY(0); }
+      50%  { transform: scale(1.32) translateY(-12px); }
+      100% { transform: scale(1.16) translateY(0); }
+    }
+
+    /* ==========================================================================
+       四、右側邊欄（目前玩家、擲骰子、超能力道具區按鈕、手動抽卡、夥伴列表）
+       ========================================================================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 0;
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 2.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .turn-card {
+      background: linear-gradient(135deg, #FFFDF8 0%, #F7EFE1 100%);
+      border-color: #D9C8AE;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .turn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .turn-label {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .turn-player-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .turn-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #D46A43;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 4px 12px rgba(212, 106, 67, 0.2);
+      flex-shrink: 0;
+    }
+
+    .turn-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .turn-name {
+      font-size: clamp(1.3rem, 1.6vw, 1.68rem);
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .turn-pos {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #8A5A36;
+    }
+
+    .dice-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .dice-visual {
+      width: 66px;
+      height: 66px;
+      border-radius: 15px;
+      background: #FFFDF9;
+      border: 3px solid #6E6256;
+      box-shadow: 0 4px 0 #D5C8B8, inset 0 0 10px rgba(0,0,0,0.04);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 9px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .dice-visual.rolling {
+      animation: diceShake 0.45s ease infinite;
+    }
+
+    @keyframes diceShake {
+      0%   { transform: rotate(0deg) scale(1); }
+      25%  { transform: rotate(-10deg) scale(1.07); }
+      50%  { transform: rotate(8deg) scale(1.1); }
+      75%  { transform: rotate(-6deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: transparent;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .pip.on { background: #3D352E; }
+    .pip.on.one-pip { background: #C45B47; transform: scale(1.28); }
+
+    .dice-action-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .btn-roll {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #D97E54 0%, #C4683F 100%);
+      color: #FFFFFF;
+      font-size: clamp(1.2rem, 1.45vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      box-shadow: 0 5px 0 #9B4B27, 0 8px 16px rgba(196, 104, 63, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-roll:hover:not(:disabled) {
+      background: linear-gradient(180deg, #E18960 0%, #CE7047 100%);
+    }
+
+    .dice-status-text {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+      min-height: 1.4em;
+    }
+
+    /* 超能力道具區按鈕（右側獨立醒目提示入口） */
+    .btn-props-sidebar {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #86799C 0%, #6D6082 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #4F4461, 0 6px 16px rgba(109, 96, 130, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .btn-props-sidebar:hover {
+      background: linear-gradient(135deg, #9184A8 0%, #786B8E 100%);
+    }
+
+    .props-btn-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .props-btn-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .props-btn-sub {
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .props-btn-pill {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* 手動抽卡區 */
+    .manual-draw-box {
+      padding: 11px 14px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .manual-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-card-draw {
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .btn-card-draw small {
+      font-size: 0.76rem;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .btn-draw-blue   { background: var(--blue-accent); }
+    .btn-draw-yellow { background: var(--yellow-accent); }
+    .btn-draw-green  { background: var(--green-accent); }
+
+    /* 所有玩家進度總覽 */
+    .players-list-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 12px 14px;
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .players-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .player-mini-card {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.2s ease;
+    }
+
+    .player-mini-card.active {
+      background: #FFF6EB;
+      border-color: #D46A43;
+      box-shadow: 0 3px 10px rgba(212, 106, 67, 0.16);
+    }
+
+    .player-mini-card.finished {
+      background: #EDF5ED;
+      border-color: var(--green-accent);
+    }
+
+    .mini-emoji {
+      font-size: 1.45rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mini-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mini-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-pos {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* ==========================================================================
+       五、大型彈出視窗與「回答小幫手選項」樣式
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(40, 35, 30, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    /* 超能力道具區疊在任務卡之上，隨時可開關參考 */
+    #props-modal {
+      z-index: 160;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border-radius: 26px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      border: 4px solid var(--border-soft);
+      animation: popUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-card.wide-props {
+      max-width: 1040px;
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.93) translateY(14px); opacity: 0; }
+      to   { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-banner {
+      padding: 18px 28px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .banner-blue   { background: var(--blue-accent); }
+    .banner-yellow { background: var(--yellow-accent); }
+    .banner-green  { background: var(--green-accent); }
+    .banner-ladder { background: var(--ladder-accent); }
+    .banner-slide  { background: var(--slide-accent); }
+    .banner-warm   { background: #8A715A; }
+    .banner-goal   { background: #C68328; }
+    .banner-props  { background: var(--props-accent); }
+
+    .modal-banner-title {
+      font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-tag {
+      background: rgba(255, 255, 255, 0.24);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .modal-body {
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .task-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-question-title {
+      font-size: clamp(1.42rem, 2vw, 1.85rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .badge-difficulty {
+      background: #F4E6CE;
+      color: #7D531B;
+      border: 1.5px solid #DFBD88;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .card-question-text {
+      font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+      font-weight: 600;
+      line-height: 1.65;
+      color: var(--text-main);
+      background: var(--bg-cream);
+      border-left: 7px solid var(--border-soft);
+      padding: 18px 22px;
+      border-radius: 14px;
+    }
+
+    .card-question-text.border-blue   { border-left-color: var(--blue-accent); background: #F2F7FA; }
+    .card-question-text.border-yellow { border-left-color: var(--yellow-accent); background: #FDF8EB; }
+    .card-question-text.border-green  { border-left-color: var(--green-accent); background: #F1F7F1; }
+
+    /* 回答小幫手（可點選參考選項） */
+    .options-helper-box {
+      background: #FAF7F2;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .options-helper-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .options-helper-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-toggle-options {
+      background: #EFE9DF;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 2px solid #D9CFC0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: clamp(1.08rem, 1.35vw, 1.25rem);
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.48;
+    }
+
+    .option-btn:hover {
+      background: #F6F1E9;
+      border-color: #B49F84;
+    }
+
+    .option-btn.selected-good {
+      background: #EAF4EA;
+      border-color: var(--green-accent);
+      color: var(--green-dark);
+      box-shadow: 0 0 0 2px rgba(104, 141, 107, 0.25);
+    }
+
+    .option-btn.selected-guide {
+      background: #FDF4E7;
+      border-color: #D4944A;
+      color: #6B4416;
+    }
+
+    .option-feedback {
+      background: #EDF6EC;
+      border: 2px solid #96BA99;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #264A29;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .option-feedback.show {
+      display: block;
+    }
+
+    .option-feedback.guide-tone {
+      background: #FFF6E8;
+      border-color: #DFB06E;
+      color: #6E4713;
+    }
+
+    /* 道具聯動提示條 */
+    .prop-shortcut-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F2EFF7;
+      border: 2px dashed #A79BB9;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--props-dark);
+      flex-wrap: wrap;
+    }
+
+    .btn-open-specific-prop {
+      background: var(--props-accent);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .ladder-bonus-note {
+      background: #F6EFE2;
+      border: 2px dashed var(--ladder-accent);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #6B4926;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slide-prompt-box {
+      background: #FDF3F0;
+      border: 2px solid #E5B4A7;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slide-main-q {
+      font-size: clamp(1.5rem, 2.2vw, 2rem);
+      font-weight: 800;
+      color: #9A4837;
+    }
+
+    .slide-sub-hint {
+      font-size: clamp(1.15rem, 1.45vw, 1.35rem);
+      font-weight: 600;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .modal-footer {
+      padding: 0 28px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-lg {
+      padding: 15px 28px;
+      border-radius: 16px;
+      font-size: clamp(1.15rem, 1.45vw, 1.38rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #688D6B;
+      box-shadow: 0 5px 0 #48674B;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .btn-primary-lg.ladder-btn {
+      background: var(--ladder-accent);
+      box-shadow: 0 5px 0 #6F4C2A;
+    }
+
+    .btn-primary-lg.slide-btn {
+      background: var(--slide-accent);
+      box-shadow: 0 5px 0 #944F3E;
+    }
+
+    .btn-secondary-lg {
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: var(--bg-panel);
+      border: 2px solid var(--border-soft);
+    }
+
+    .btn-props-inline {
+      background: #EFEBF5;
+      border: 2px solid #BFB4D1;
+      color: var(--props-dark);
+    }
+
+    /* ==========================================================================
+       六、超能力道具區視窗（4張圖文提示卡：總覽 + 單張放大）
+       ========================================================================== */
+    .props-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prop-tab-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 2px solid var(--border-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prop-tab-btn.active {
+      background: var(--props-accent);
+      border-color: var(--props-dark);
+      color: #FFFFFF;
+    }
+
+    .props-grid-view {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .prop-card {
+      background: var(--bg-cream);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .prop-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .prop-card.single-zoom {
+      cursor: default;
+      padding: 24px 28px;
+      gap: 24px;
+      background: #FFFDF9;
+    }
+
+    .prop-card.single-zoom:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .prop-svg-box {
+      width: 125px;
+      height: 125px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .prop-card.single-zoom .prop-svg-box {
+      width: 220px;
+      height: 220px;
+    }
+
+    .prop-text-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prop-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .prop-card.single-zoom .prop-name {
+      font-size: 1.85rem;
+    }
+
+    .prop-subtitle {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--props-dark);
+    }
+
+    .prop-card.single-zoom .prop-subtitle {
+      font-size: 1.25rem;
+    }
+
+    .prop-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .prop-steps li {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #FFFFFF;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border-left: 4px solid var(--props-accent);
+    }
+
+    .prop-card.single-zoom .prop-steps li {
+      font-size: 1.32rem;
+      padding: 10px 14px;
+    }
+
+    /* ==========================================================================
+       七、玩家設定視窗
+       ========================================================================== */
+    .setup-count-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .count-chip {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .count-chip.selected {
+      background: #C4683F;
+      border-color: #9B4B27;
+      color: #FFFFFF;
+    }
+
+    .setup-players-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .setup-row {
+      background: var(--bg-cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .setup-emoji-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      font-size: 1.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .setup-emoji-btn:hover { border-color: #C4683F; }
+
+    .setup-name-input {
+      flex: 1;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .setup-name-input:focus { outline: none; border-color: #C4683F; }
+
+    .setup-tip {
+      font-size: 1rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    @media (max-width: 1080px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .board-wrapper { min-height: 540px; }
+      .setup-players-grid, .props-grid-view { grid-template-columns: 1fr; }
+      .prop-card.single-zoom { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部標題與控制按鈕 -->
+  <header class="top-bar">
+    <div class="brand">
+      <h1><span>🌿</span> 生活超能力蛇梯棋</h1>
+      <span class="brand-sub">大腦指揮官．情緒偵探社．社交萬事通</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn-tool" id="btn-open-guide">📖 玩法說明</button>
+      <button class="btn-tool" id="btn-toggle-sound">🔊 音效：開</button>
+      <button class="btn-tool" id="btn-open-setup">👥 設定玩家</button>
+      <button class="btn-tool" id="btn-reset-game">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 主遊戲畫面 -->
+  <main class="main-layout">
+    <!-- 左側：30 格 S 型蛇梯棋盤 -->
+    <section class="board-wrapper" aria-label="30格蛇梯棋盤">
+      <div class="board-area" id="board-area">
+        <svg id="board-svg" aria-hidden="true"></svg>
+        <div class="board-grid" id="board-grid"></div>
+      </div>
+    </section>
+
+    <!-- 右側：指揮控制與超能力道具區 -->
+    <aside class="sidebar">
+      <!-- 目前輪到誰 + 擲骰區 -->
+      <div class="panel-box turn-card">
+        <div class="turn-header">
+          <span class="turn-label">✨ 目前輪到</span>
+          <span class="turn-label" id="turn-counter">第 1 順位</span>
+        </div>
+
+        <div class="turn-player-row">
+          <div class="turn-avatar" id="current-avatar">🐶</div>
+          <div class="turn-info">
+            <div class="turn-name" id="current-name">1號夥伴</div>
+            <div class="turn-pos" id="current-pos">目前位置：第 1 格（起點）</div>
+          </div>
+        </div>
+
+        <div class="dice-area">
+          <div class="dice-visual" id="dice-visual" aria-label="骰子點數"></div>
+          <div class="dice-action-col">
+            <button class="btn-roll" id="btn-roll">🎲 擲骰子</button>
+            <div class="dice-status-text" id="dice-status">準備好就可以擲骰子囉</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 側邊提示區：超能力道具區按鈕（隨時展開 4 項圖文提示） -->
+      <button class="btn-props-sidebar" id="btn-open-props-sidebar">
+        <div class="props-btn-main">
+          <span class="props-btn-title">🧰 超能力道具區</span>
+          <span class="props-btn-sub">🚩 紅白旗 ・ 🧊 冰山圖 ・ 👀 讀空氣 ・ 🛡️ 黑騎士</span>
+        </div>
+        <span class="props-btn-pill">點我看提示</span>
+      </button>
+
+      <!-- 團體領導者備用：三色手動抽卡按鈕 -->
+      <div class="panel-box manual-draw-box">
+        <div class="section-title">
+          <span>🃏 領導者手動抽卡區</span>
+        </div>
+        <div class="manual-btns">
+          <button class="btn-card-draw btn-draw-blue" data-color="blue">
+            <span>抽藍卡</span>
+            <small>大腦指揮官</small>
+          </button>
+          <button class="btn-card-draw btn-draw-yellow" data-color="yellow">
+            <span>抽黃卡</span>
+            <small>情緒偵探社</small>
+          </button>
+          <button class="btn-card-draw btn-draw-green" data-color="green">
+            <span>抽綠卡</span>
+            <small>社交萬事通</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- 所有玩家目前格數總覽 -->
+      <div class="panel-box players-list-box">
+        <div class="section-title">
+          <span>📋 所有夥伴目前進度</span>
+          <span id="player-count-badge">共 4 位</span>
+        </div>
+        <div class="players-grid" id="players-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 1. 三色任務卡 / 梯子好運挑戰 彈出視窗（含難易度標示與回答小幫手選項） -->
+  <div class="modal-backdrop" id="task-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-banner banner-blue" id="task-banner">
+        <div class="modal-banner-title" id="task-banner-title">🧠 藍色卡｜大腦指揮官</div>
+        <div class="modal-tag" id="task-banner-tag">第 2 格任務</div>
+      </div>
+      <div class="modal-body">
+        <div class="ladder-bonus-note" id="ladder-note" style="display:none;">
+          <span>🪜</span>
+          <span id="ladder-note-text">太棒了！踩到好運梯子，完成這題任務就能往上爬喔！</span>
+        </div>
+
+        <div class="task-title-row">
+          <div class="card-question-title" id="task-title">【題目標題】</div>
+          <span class="badge-difficulty" id="task-diff-badge" style="display:none;">⭐ 進階思考（可看下面選項）</span>
+        </div>
+
+        <div class="card-question-text border-blue" id="task-content">題目內容</div>
+
+        <!-- 對應道具快速聯動提示 -->
+        <div class="prop-shortcut-bar" id="prop-shortcut-bar" style="display:none;">
+          <span id="prop-shortcut-text">💡 這題可以搭配「🚩 紅白旗煞車」一起想喔！</span>
+          <button class="btn-open-specific-prop" id="btn-open-specific-prop">查看圖文提示</button>
+        </div>
+
+        <!-- 回答小幫手：專為能力差異設計的引導選項，提升成就感 -->
+        <div class="options-helper-box" id="options-helper-box">
+          <div class="options-helper-header">
+            <div class="options-helper-title">
+              <span>💡 回答小幫手（可以自由說，也可以直接選一個答案喔！）</span>
+            </div>
+            <button class="btn-toggle-options" id="btn-toggle-options">🙈 先隱藏選項</button>
+          </div>
+          <div class="options-list" id="options-list"></div>
+          <div class="option-feedback" id="option-feedback"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary-lg btn-props-inline" id="btn-props-in-task">🧰 道具提示</button>
+        <button class="btn-secondary-lg" id="btn-reroll-card">🔄 換一題</button>
+        <button class="btn-primary-lg" id="btn-complete-task">完成分享，換下一位</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 超能力道具區 彈出視窗（4 大圖文提示，隨時可開，疊加於最上層） -->
+  <div class="modal-backdrop" id="props-modal" role="dialog" aria-modal="true">
+    <div class="modal-card wide-props">
+      <div class="modal-banner banner-props">
+        <div class="modal-banner-title">🧰 超能力道具區｜隨時參考的小幫手</div>
+        <div class="modal-tag">點選卡片可放大檢視</div>
+      </div>
+      <div class="modal-body">
+        <div class="props-tabs" id="props-tabs">
+          <button class="prop-tab-btn active" data-prop="all">📋 四張總覽</button>
+          <button class="prop-tab-btn" data-prop="redwhite">🚩 紅白旗煞車</button>
+          <button class="prop-tab-btn" data-prop="iceberg">🧊 情緒冰山圖</button>
+          <button class="prop-tab-btn" data-prop="air">👀 讀空氣三步驟</button>
+          <button class="prop-tab-btn" data-prop="knight">🛡️ 黑騎士</button>
+        </div>
+        <div id="props-content-area"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary-lg" id="btn-close-props" style="background:var(--props-accent); box-shadow:0 5px 0 var(--props-dark);">
+          👍 看懂了，回到剛剛的畫面
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 滑梯生活小卡關提醒 彈出視窗 -->
+  <div class="modal-backdrop" id="slide-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-banner banner-slide">
+        <div class="modal-banner-title">🛝 生活小卡關提醒</div>
+        <div class="modal-tag" id="slide-tag">第 14 格 → 第 6 格</div>
+      </div>
+      <div class="modal-body">
+        <div class="slide-prompt-box">
+          <div class="slide-main-q">「如果重來一次，我可以怎麼調整？」</div>
+          <div class="slide-sub-hint">
+            生活中遇到小卡關是很正常的，不用覺得挫折。<br />
+            邀請你慢慢說說看（也可以選一句下面的想法）：下次可以怎麼調整做法或心情呢？
+          </div>
+        </div>
+        <div class="options-helper-box">
+          <div class="options-helper-title">💡 可以參考這樣說（點一點或唸出來都可以）：</div>
+          <div class="options-list" id="slide-options-list"></div>
+          <div class="option-feedback" id="slide-option-feedback"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary-lg btn-props-inline" id="btn-props-in-slide">🧰 看超能力道具</button>
+        <button class="btn-primary-lg slide-btn" id="btn-confirm-slide">想好了，重新出發！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 玩家設定視窗（支援 1~10 位玩家） -->
+  <div class="modal-backdrop" id="setup-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-banner banner-warm">
+        <div class="modal-banner-title">👥 設定參加夥伴（1～10 位）</div>
+        <div class="modal-tag">可自訂名字與棋子</div>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="section-title">請選擇今天參加人數：</div>
+          <div class="setup-count-bar" id="setup-count-bar"></div>
+        </div>
+        <div class="setup-tip">💡 點擊左邊的動物／植物圖示可以更換棋子，右邊格子可直接輸入稱呼。</div>
+        <div class="setup-players-grid" id="setup-players-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary-lg" id="btn-cancel-setup" style="display:none;">取消返回</button>
+        <button class="btn-primary-lg" id="btn-start-game">✅ 確認設定，開始遊戲！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 抵達終點慶祝視窗 -->
+  <div class="modal-backdrop" id="win-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-banner banner-goal">
+        <div class="modal-banner-title">🏆 抵達終點．超能力達成！</div>
+        <div class="modal-tag">第 30 格</div>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="win-avatar" style="font-size:4.5rem;">🐶</div>
+        <div id="win-title" style="font-size:2rem; font-weight:800;">恭喜 1號夥伴 抵達終點！</div>
+        <div style="font-size:1.3rem; color:var(--text-sub); font-weight:600; line-height:1.7;">
+          謝謝你今天在團體裡的用心思考與溫暖分享，<br />
+          每一步練習都是照顧自己與生活的好力量！
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary-lg" id="btn-continue-others">繼續陪其他夥伴走完</button>
+        <button class="btn-primary-lg" id="btn-play-again">🎉 開啟新的一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 玩法說明視窗 -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-banner banner-warm">
+        <div class="modal-banner-title">📖 生活超能力蛇梯棋｜怎麼玩？</div>
+      </div>
+      <div class="modal-body" style="font-size:1.22rem; line-height:1.75;">
+        <p><strong>1. 輪流擲骰子：</strong> 點擊「🎲 擲骰子」，棋子會沿著數字 1 到 30 的方向一格一格前進。</p>
+        <p><strong>2. 三色任務格：</strong> 停在 <strong>藍、黃、綠</strong> 格子時會跳出生活題目；不知道怎麼說沒關係，可以直接點選畫面上的<strong>「💡 回答小幫手選項」</strong>！</p>
+        <p><strong>3. 超能力道具區 🧰：</strong> 右側有「紅白旗、冰山圖、讀空氣、黑騎士」四張圖文提示，隨時都可以打開來看。</p>
+        <p><strong>4. 梯子往上爬 🪜 ／ 滑梯想一想 🛝：</strong> 踩到梯子完成挑戰就能往上爬；踩到滑梯停下來想一想「怎麼調整」就能再出發！</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary-lg" id="btn-close-guide">我知道了，回到棋盤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       一、三色真實生活題庫（含「回答小幫手」參考選項，可直接在此增修）
+       說明：
+       - title: 題目標題
+       - text: 題目內容
+       - isHard: true 會顯示「⭐ 進階思考」徽章，提醒領導者適時引導
+       - relatedProp: 對應的超能力道具 ('redwhite' | 'iceberg' | 'air' | 'knight' | null)
+       - options: 3個生活化選項，每個含 label(選項文字), feedback(溫暖肯定回饋), isGuide(可選，若為溫柔提醒而非最佳選擇時標true)
+       ========================================================================== */
+    const QUESTION_BANK = {
+      // ------------------------------------------------------------------------
+      // 藍色卡【大腦指揮官：專注找物、聯想記憶、紅白旗煞車】
+      // ------------------------------------------------------------------------
+      blue: [
+        {
+          title: "【找東西大作戰】",
+          text: "房間桌上擺滿雜物，找不到每天要吃的藥盒或眼鏡時，你可以用什麼方法幫助眼睛專心找出來？（提示：分區找、把不相關的先撥開）",
+          isHard: false,
+          relatedProp: null,
+          options: [
+            { label: "A. 先把不相關的雜物撥到旁邊，清空桌面比較好找", feedback: "✨ 太聰明了！減少雜物能讓眼睛馬上找到藥盒或眼鏡。" },
+            { label: "B. 把桌面分成左邊、中間、右邊，一區一區慢慢找", feedback: "✨ 很棒的方法！分區慢慢找最不容易看漏掉喔。" },
+            { label: "C. 先深呼吸冷靜一下，想一想剛才最後放在哪裡", feedback: "✨ 很穩重喔！先停下來回想，常常一下子就想起來了。" }
+          ]
+        },
+        {
+          title: "【聯想記憶術】",
+          text: "出門散步或去醫院回診，要記得帶「健保卡、水壺、雨傘」這三樣東西，請大家幫忙把這三樣東西編一個小故事記起來！",
+          isHard: true,
+          relatedProp: null,
+          options: [
+            { label: "A. 故事接龍：「下雨撐『雨傘』出門，口渴喝『水壺』，到醫院拿『健保卡』！」", feedback: "✨ 這個故事超有畫面感！三樣東西一次就記起來了！" },
+            { label: "B. 身體聯想法：「健保卡放口袋，左手拿水壺，右手拿雨傘！」", feedback: "✨ 用左右手和口袋來記，出門前摸一下就不會忘記！" },
+            { label: "C. 口訣記憶法：「出門三寶：卡、水、傘，唸三次再出門！」", feedback: "✨ 簡短好唸的口訣，大腦指揮官最容易記住囉！" }
+          ]
+        },
+        {
+          title: "【記住重要叮嚀】",
+          text: "護理師剛才交代「下午兩點要量血壓」，在沒有紙筆的情況下，你要怎麼在心裡默念或聯想，才不會轉頭就忘記？",
+          isHard: true,
+          relatedProp: null,
+          options: [
+            { label: "A. 在心裡連續默念三次：「下午兩點量血壓、兩點量血壓」", feedback: "✨ 沒錯！多覆誦幾次就能幫大腦把提醒鎖住！" },
+            { label: "B. 跟作息連在一起：「吃完午飯休息一下，兩點就去量血壓」", feedback: "✨ 把時間和午飯作息連在一起，是最不容易忘記的好方法！" },
+            { label: "C. 比個「2」的手勢提醒自己，或請旁邊夥伴一起幫忙記", feedback: "✨ 用動作或找神隊友一起記，也是超棒的記憶小妙招！" }
+          ]
+        },
+        {
+          title: "【紅白旗踩煞車】",
+          text: "看到交誼廳桌上有一包別人放著的餅乾，你現在肚子很餓很想拿，心裡要舉起「紅旗（停下來）」還是「白旗（直接拿）」？舉旗後可以怎麼做？",
+          isHard: false,
+          relatedProp: "redwhite",
+          options: [
+            { label: "A. 舉起「🚩 紅旗（停下來）」！先不動手，去問工作人員或吃自己的點心", feedback: "✨ 答對了！舉起紅旗踩煞車，尊重別人也保護自己，超讚！" },
+            { label: "B. 舉起「🚩 紅旗（停下來）」！先喝一杯開水，轉移注意力離開桌子", feedback: "✨ 很棒的煞車能力！先喝口水離開現場，就不會不小心拿錯了。" },
+            { label: "C. 舉起「🏳️ 白旗（直接拿）」：肚子好餓先拿一塊應該沒關係", feedback: "💡 溫柔提醒：別人的東西直接拿容易造成誤會喔！下次試著先舉「🚩 紅旗」停 3 秒，再問問工作人員有沒有點心可以吃吧！", isGuide: true }
+          ]
+        },
+        {
+          title: "【衝動停看聽】",
+          text: "領零用錢時，看到販賣機有好多想喝的飲料，差點想一次全部買光光，這時候怎麼用「紅白旗」幫自己踩煞車？",
+          isHard: false,
+          relatedProp: "redwhite",
+          options: [
+            { label: "A. 先舉「🚩 紅旗」退後一步，心裡數 1-2-3，決定只買最想喝的一瓶", feedback: "✨ 好厲害的自我控制！省下來的零用錢還可以留著用很久呢。" },
+            { label: "B. 只拿一瓶飲料的零錢出來，把其他鈔票收進錢包裡", feedback: "✨ 非常聰明的做法！把錢先收好，就不會不小心花光光了。" },
+            { label: "C. 請旁邊的夥伴或工作人員提醒自己：「今天買一瓶就好」", feedback: "✨ 懂得找夥伴幫忙一起踩煞車，這也是生活超能力喔！" }
+          ]
+        },
+        {
+          title: "【專心一件事】",
+          text: "正在看電視新聞時，旁邊有人在聊天，讓你覺得很吵、腦袋很亂，你可以怎麼調整自己來保持專心？",
+          isHard: false,
+          relatedProp: "knight",
+          options: [
+            { label: "A. 稍微坐離聊天的人遠一點，或換到比較安靜的位置", feedback: "✨ 調整自己的位置最輕鬆又不會起衝突，很棒！" },
+            { label: "B. 打開「🛡️ 黑騎士盾牌」把旁邊吵雜聲擋掉，專心聽主播講話", feedback: "✨ 好穩定的專注力！懂得把干擾擋在外面很厲害喔！" },
+            { label: "C. 先暫停不看，去喝口水休息一下，等安靜一點再回來", feedback: "✨ 覺得腦袋亂時先休息一下，是很照顧自己的選擇！" }
+          ]
+        }
+      ],
+
+      // ------------------------------------------------------------------------
+      // 黃色卡【情緒偵探社：情緒辨識、冰山底下的需要、照顧自己】
+      // ------------------------------------------------------------------------
+      yellow: [
+        {
+          title: "【情緒溫度計】",
+          text: "覺得身體緊繃、眉頭皺在一起、講話變大聲時，這通常是哪一種情緒來了？你的身體還會有什麼訊號？",
+          isHard: false,
+          relatedProp: null,
+          options: [
+            { label: "A. 「生氣或煩躁」來了！身體可能還會覺得臉熱熱的、拳頭握緊", feedback: "✨ 觀察得好仔細！發現身體緊繃，就是情緒溫度計在提醒我們囉。" },
+            { label: "B. 「緊張或害怕」來了！心跳可能會變快、肩膀硬硬的", feedback: "✨ 沒錯！發現這些身體訊號時，就可以提早深呼吸放鬆一下。" },
+            { label: "C. 我不開心或很煩的時候，還會想走來走去或不想說話", feedback: "✨ 你很了解自己的身體訊號喔，這就是情緒偵探的超能力！" }
+          ]
+        },
+        {
+          title: "【冰山透視鏡】",
+          text: "陳大哥因為找不到自己的毛巾，對室友大發脾氣。請猜猜看，他生氣的「冰山底下」，其實在擔心或需要什麼？（例如：怕東西不見、需要幫忙）",
+          isHard: true,
+          relatedProp: "iceberg",
+          options: [
+            { label: "A. 擔心毛巾真的不見了、等一下沒辦法擦臉（著急、害怕）", feedback: "✨ 透視成功！生氣的外表底下，常常藏著「擔心東西不見」的焦急心情。" },
+            { label: "B. 其實心裡很慌張，很希望有人可以幫忙一起找毛巾（需要幫忙）", feedback: "✨ 好溫暖的觀察！讀懂他需要幫忙，就能用更柔和的方式互動了。" },
+            { label: "C. 覺得很挫折委屈，但當下不知道怎麼好好開口拜託別人", feedback: "✨ 說得真好！很多時候發脾氣只是因為當下心慌不知道怎麼說。" }
+          ]
+        },
+        {
+          title: "【讀懂委屈的心】",
+          text: "家人這禮拜臨時說有事不能來看你，你表面上說「沒關係、隨便」，但心裡其實有什麼真實的感受？",
+          isHard: true,
+          relatedProp: "iceberg",
+          options: [
+            { label: "A. 其實心裡覺得「有點失落、難過」，因為本來很期待見面", feedback: "✨ 謝謝你誠實說出心裡的感受，期待落空覺得難過是很正常的喔。" },
+            { label: "B. 心裡覺得「有點委屈、孤單」，很想念家人", feedback: "✨ 願意看見自己心裡的孤單與想念，是很勇敢又溫柔的事。" },
+            { label: "C. 有點失望，但也希望能再跟家人約好下次見面的時間", feedback: "✨ 既接納自己的失望，又能保有下次的期待，非常有力量！" }
+          ]
+        },
+        {
+          title: "【情緒抱抱】",
+          text: "當腦袋裡聲音很多、或心裡覺得很煩躁悶悶的時候，你平常做哪一件健康的小事，能讓自己舒服一點？（例如：喝溫水、深呼吸、散步）",
+          isHard: false,
+          relatedProp: "knight",
+          options: [
+            { label: "A. 喝一杯溫開水，慢慢吐氣深呼吸 3 次", feedback: "✨ 喝溫水加深呼吸，是最快讓身體和心情安穩下來的好方法！" },
+            { label: "B. 到走廊散步走一走、或是聽自己喜歡的音樂", feedback: "✨ 換個環境動一動或聽音樂，能讓腦袋的雜音慢慢變小喔。" },
+            { label: "C. 找工作人員、護理師或信任的夥伴聊聊天", feedback: "✨ 願意找人說說話，讓別人陪你分擔，是很照顧自己的方式！" }
+          ]
+        },
+        {
+          title: "【事件與心情】",
+          text: "同樣遇到「今天下雨不能去戶外散步」，為什麼有人會覺得很生氣，有人卻覺得沒關係？這跟我們心裡怎麼想有什麼關係？",
+          isHard: true,
+          relatedProp: null,
+          options: [
+            { label: "A. 想法不一樣！想著「計畫全毀了好討厭」會生氣；想著「改天再去」就沒關係", feedback: "✨ 太厲害了！換個想法就像換副眼鏡，心情真的會變得不一樣喔！" },
+            { label: "B. 覺得沒關係的人，可能是覺得「下雨剛好可以在室內喝茶休息」", feedback: "✨ 很棒的觀察！看見下雨的另一種好處，心情就會輕鬆許多。" },
+            { label: "C. 心情跟「心裡怎麼解讀這件事」有關，轉個念就能少一點生氣", feedback: "✨ 抓住重點了！你已經掌握情緒偵探的秘密武器囉！" }
+          ]
+        },
+        {
+          title: "【接納不開心】",
+          text: "人都會有心情不好的時候，當你覺得孤單或難過時，你可以對自己說一句什麼溫暖的話？",
+          isHard: true,
+          relatedProp: "knight",
+          options: [
+            { label: "A. 「沒關係，心情不好是正常的，我今天已經很努力了！」", feedback: "✨ 這句話好有溫度！給辛苦照顧自己的你一個大大的掌聲！" },
+            { label: "B. 「先休息一下，不舒服的感覺等一下就會慢慢過去的。」", feedback: "✨ 很安穩的一句話，陪著自己度過不開心的時刻，非常勇敢！" },
+            { label: "C. 「我並不孤單，這裡有很多夥伴和工作人員陪著我。」", feedback: "✨ 真的！我們大家都在這裡一起陪伴彼此、一起加油！" }
+          ]
+        }
+      ],
+
+      // ------------------------------------------------------------------------
+      // 綠色卡【社交萬事通：你說我猜、換句話說、讀空氣與禮貌請求】
+      // ------------------------------------------------------------------------
+      green: [
+        {
+          title: "【你說我猜（抓特徵表達）】",
+          text: "請在心裡想一樣日常用品（例如：牙刷、電風扇、拖鞋），不能說出它的名字，只能說出它的「3 個特徵」，讓大家猜猜看是什麼！",
+          isHard: false,
+          relatedProp: null,
+          options: [
+            { label: "A. 借用題目唸給大家猜：「早上起床用、長長的、上面有毛」➔ 猜是什麼？", feedback: "✨ 出題成功！大家都猜到了嗎？（答案就是：牙刷！）" },
+            { label: "B. 借用題目唸給大家猜：「夏天會打開、有扇葉會轉、會吹出涼風」➔ 猜是什麼？", feedback: "✨ 特徵抓得好清楚！大家一下子就猜到了吧！（答案就是：電風扇！）" },
+            { label: "C. 借用題目唸給大家猜：「穿在腳上、室內常穿、一雙有兩隻」➔ 猜是什麼？", feedback: "✨ 說得很具體耶！不用講名字大家也馬上猜到！（答案就是：拖鞋！）" }
+          ]
+        },
+        {
+          title: "【換句話說不傷人】",
+          text: "室友看電視聲音開太大聲，如果你想說「吵死了，關小聲一點啦！」，換成比較有禮貌、對方又願意配合的話要怎麼說？",
+          isHard: true,
+          relatedProp: "air",
+          options: [
+            { label: "A. 「不好意思，請問電視聲音可以稍微轉小一點點嗎？謝謝你！」", feedback: "✨ 加上「不好意思」和「謝謝你」，對方聽起來超舒服，一定願意配合！" },
+            { label: "B. 「我現在有點想休息，麻煩聲音開小聲一點好嗎？」", feedback: "✨ 先說出自己的需要再請對方幫忙，對方會很樂意體諒你喔！" },
+            { label: "C. 「這節目很好看耶，不過可以稍微轉小一點點嗎？」", feedback: "✨ 先肯定對方再溫柔提醒，這招溝通技巧太高明了！" }
+          ]
+        },
+        {
+          title: "【讀空氣高手】",
+          text: "看到工作人員正在忙著講電話或跟別人討論事情，但你有一件事很想問他，這時候觀察現場氣氛後，你應該怎麼做比較合適？",
+          isHard: false,
+          relatedProp: "air",
+          options: [
+            { label: "A. 先在旁邊安靜等一下，等他講完電話看過來時再問", feedback: "✨ 最棒的讀空氣高手！先等一下，對方就能專心好好回答你的問題。" },
+            { label: "B. 如果真的很急，先輕聲說一句「不好意思，等你忙完再找你」", feedback: "✨ 很有禮貌又不打斷別人，真是社交萬事通！" },
+            { label: "C. 先去喝口水或做別的事，過幾分鐘再過來看看他忙完了沒", feedback: "✨ 先做別的事再回來問，既從容又體貼喔！" }
+          ]
+        },
+        {
+          title: "【禮貌提出請求】",
+          text: "吃飯時發現湯匙忘了拿，或者需要別人幫忙遞東西給你，請現場演練一次怎麼有禮貌地開口請別人幫忙！",
+          isHard: false,
+          relatedProp: null,
+          options: [
+            { label: "A. 照著唸出來：「不好意思，可以請你幫我拿一支湯匙嗎？謝謝！」", feedback: "✨ 聲音清楚又有禮貌，聽了讓人很想馬上幫你忙！" },
+            { label: "B. 照著唸出來：「麻煩你幫我遞一下衛生紙，謝謝你喔！」", feedback: "✨ 太棒了！把「麻煩你」跟「謝謝」掛在嘴邊，人緣一定很好！" },
+            { label: "C. 微笑看著對方點點頭說：「請問可以幫我個小忙嗎？」", feedback: "✨ 加上微笑與眼神，是最溫暖的社交超能力喔！" }
+          ]
+        },
+        {
+          title: "【不打斷別人】",
+          text: "團體裡大家正在輪流講話時，你突然想到一個很棒的點子很想插嘴，這時候要怎麼提醒自己先等待，才不會讓說話的人覺得不被尊重？",
+          isHard: true,
+          relatedProp: "redwhite",
+          options: [
+            { label: "A. 心裡先舉「🚩 紅旗」記住點子，等對方講完再舉手說", feedback: "✨ 把紅旗用進聊天裡，尊重別人又保有好點子，超讚！" },
+            { label: "B. 先點頭專心聽對方說完，用手指比個小記號提醒自己等一下要講", feedback: "✨ 用手指比個小記號幫自己記住，就不會忘記也不會插嘴囉！" },
+            { label: "C. 先深呼吸忍住，告訴自己「輪到我時大家一定也會專心聽我說」", feedback: "✨ 好棒的自我提醒！彼此尊重讓團體氣氛更溫暖喔！" }
+          ]
+        },
+        {
+          title: "【換位思考（心智理論）】",
+          text: "如果你今天心情不好，別人卻一直跑來問東問西，你會有什麼感覺？所以看到別人臉色不好時，我們可以怎麼做？",
+          isHard: true,
+          relatedProp: "air",
+          options: [
+            { label: "A. 我會覺得很煩、想安靜；所以看到別人臉色不好，先給他空間不打擾", feedback: "✨ 太棒的換位思考！懂得先給別人安靜的空間，是很體貼的表現。" },
+            { label: "B. 只輕輕問一句：「你還好嗎？需要我陪你或找老師嗎？」就好", feedback: "✨ 簡短溫暖的關心最剛好，不會造成對方的壓力喔！" },
+            { label: "C. 靜靜陪伴或遞上一杯溫水，不一直追問原因", feedback: "✨ 無聲的陪伴與一杯溫水，往往比問東問西更讓人感到溫暖呢！" }
+          ]
+        }
+      ]
+    };
+
+    /* 滑梯卡關時的參考句型（同樣減輕壓力、提升成就感） */
+    const SLIDE_HELPER_OPTIONS = [
+      { label: "A. 下次遇到事情時，我會先停下來深呼吸 3 秒再決定", feedback: "✨ 很棒的調整！先停下來再行動，能幫我們避開很多小卡關喔！" },
+      { label: "B. 下次覺得腦袋很亂或急著做事時，我會先找夥伴或工作人員商量", feedback: "✨ 懂得找神隊友商量，是超級聰明又穩重的生活方法！" },
+      { label: "C. 下次我會提醒自己慢一點沒關係，一步一步慢慢來", feedback: "✨ 對自己溫柔、放慢腳步，每一次重新出發都會越來越順利！" }
+    ];
+
+    /* ==========================================================================
+       二、側邊『超能力道具區』圖文提示資料（可隨時在此增修內容）
+       ========================================================================== */
+    const PROPS_DATA = {
+      redwhite: {
+        id: "redwhite",
+        name: "🚩 紅白旗煞車",
+        subtitle: "衝動停看聽・保護自己不後悔",
+        steps: [
+          "1. 先舉「紅旗」：看到想拿、想買或想插嘴時，先停 3 秒！",
+          "2. 問自己：這是我的嗎？現在真的需要嗎？安全嗎？",
+          "3. 再舉「白旗」：想清楚、確定沒問題了再行動！"
+        ],
+        svg: `
+          <svg viewBox="0 0 160 160" width="100%" height="100%">
+            <rect width="160" height="160" rx="18" fill="#FFF9F3"/>
+            <!-- 紅旗 -->
+            <line x1="36" y1="30" x2="36" y2="128" stroke="#6E5A49" stroke-width="5" stroke-linecap="round"/>
+            <path d="M38 32 L92 46 L38 66 Z" fill="#D16856"/>
+            <circle cx="57" cy="49" r="9" fill="#FFF"/>
+            <rect x="52" y="47" width="10" height="4" rx="2" fill="#D16856"/>
+            <text x="54" y="92" font-size="15" font-weight="800" fill="#B54938" text-anchor="middle">停 3 秒</text>
+            <!-- 白旗 -->
+            <line x1="106" y1="54" x2="106" y2="132" stroke="#6E5A49" stroke-width="5" stroke-linecap="round"/>
+            <path d="M108 56 L150 68 L108 86 Z" fill="#FFFFFF" stroke="#8FA98F" stroke-width="3"/>
+            <path d="M119 71 L124 76 L134 65" fill="none" stroke="#5A835D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="122" y="108" font-size="14" font-weight="800" fill="#4C734F" text-anchor="middle">想好再做</text>
+          </svg>
+        `
+      },
+      iceberg: {
+        id: "iceberg",
+        name: "🧊 情緒冰山圖",
+        subtitle: "看懂生氣外表底下，真正的心聲",
+        steps: [
+          "🌊 水面上（看得到）：生氣、大聲說話、臉臭、不講話",
+          "🧊 水面下（真正感受）：害怕、擔心東西不見、覺得委屈、孤單",
+          "💛 關鍵提醒：生氣常是「需要幫忙或被關心」的求救訊號！"
+        ],
+        svg: `
+          <svg viewBox="0 0 160 160" width="100%" height="100%">
+            <rect width="160" height="160" rx="18" fill="#F2F7FA"/>
+            <!-- 水面下半部 -->
+            <rect x="0" y="72" width="160" height="88" rx="0" fill="#D3E4F0"/>
+            <!-- 冰山 -->
+            <polygon points="80,22 106,72 54,72" fill="#FFFFFF" stroke="#8CA8BE" stroke-width="2.5"/>
+            <polygon points="54,72 106,72 128,136 32,136" fill="#E9F2F8" stroke="#688BA6" stroke-width="2.5"/>
+            <!-- 波浪線 -->
+            <path d="M6 72 Q 25 65, 44 72 T 82 72 T 120 72 T 154 72" fill="none" stroke="#5C83A3" stroke-width="3.5" stroke-linecap="round"/>
+            <text x="80" y="56" font-size="12" font-weight="800" fill="#B65543" text-anchor="middle">生氣發火</text>
+            <text x="80" y="98" font-size="13" font-weight="800" fill="#2E4D66" text-anchor="middle">擔心・害怕</text>
+            <text x="80" y="118" font-size="13" font-weight="800" fill="#2E4D66" text-anchor="middle">委屈・想被幫</text>
+          </svg>
+        `
+      },
+      air: {
+        id: "air",
+        name: "👀 讀空氣三步驟",
+        subtitle: "先觀察現場氣氛，說話更有禮貌",
+        steps: [
+          "1️⃣ 看一看：對方手上有在忙嗎？臉色看起來開心還是累？",
+          "2️⃣ 聽一聽：對方是不是正在講電話，或跟別人聊天？",
+          "3️⃣ 等一等再問：先等一下，開口加上「不好意思、請問方便嗎」"
+        ],
+        svg: `
+          <svg viewBox="0 0 160 160" width="100%" height="100%">
+            <rect width="160" height="160" rx="18" fill="#F1F7F1"/>
+            <!-- 步驟 1 眼睛 -->
+            <circle cx="42" cy="44" r="22" fill="#FFFFFF" stroke="#688D6B" stroke-width="3"/>
+            <ellipse cx="42" cy="44" rx="12" ry="7" fill="none" stroke="#2B4B2E" stroke-width="2.5"/>
+            <circle cx="42" cy="44" r="3.5" fill="#2B4B2E"/>
+            <text x="42" y="79" font-size="12" font-weight="800" fill="#2B4B2E" text-anchor="middle">1.看一看</text>
+            <!-- 步驟 2 耳朵/對話 -->
+            <circle cx="118" cy="44" r="22" fill="#FFFFFF" stroke="#688D6B" stroke-width="3"/>
+            <path d="M112 36 C124 30, 128 45, 118 52 C114 55, 112 50, 115 47" fill="none" stroke="#2B4B2E" stroke-width="2.8" stroke-linecap="round"/>
+            <text x="118" y="79" font-size="12" font-weight="800" fill="#2B4B2E" text-anchor="middle">2.聽一聽</text>
+            <!-- 步驟 3 等一等禮貌問 -->
+            <rect x="24" y="96" width="112" height="44" rx="14" fill="#688D6B"/>
+            <text x="80" y="116" font-size="13" font-weight="800" fill="#FFFFFF" text-anchor="middle">3. 等一等再問</text>
+            <text x="80" y="132" font-size="11" font-weight="700" fill="#EAF4EA" text-anchor="middle">「請問現在方便嗎？」</text>
+          </svg>
+        `
+      },
+      knight: {
+        id: "knight",
+        name: "🛡️ 黑騎士",
+        subtitle: "守護自己的防護盾牌・擋掉干擾",
+        steps: [
+          "🛡️ 擋掉雜音干擾：環境太吵或腦袋聲音多時，專心顧好自己",
+          "✋ 勇敢保護界線：遇到不舒服或被催促，溫和說「我先想一下」",
+          "🤝 呼叫神隊友：一個人撐不住時，找工作人員或夥伴來幫忙"
+        ],
+        svg: `
+          <svg viewBox="0 0 160 160" width="100%" height="100%">
+            <rect width="160" height="160" rx="18" fill="#F4F1F8"/>
+            <!-- 守護盾牌 -->
+            <path d="M80 22 L126 38 L126 78 C126 108 104 128 80 138 C56 128 34 108 34 78 L34 38 Z" fill="#5D5370" stroke="#3D354C" stroke-width="3.5"/>
+            <path d="M80 34 L114 46 L114 78 C114 100 98 116 80 124 C62 116 46 100 46 78 L46 46 Z" fill="#827599"/>
+            <!-- 盾牌中央守護星星 -->
+            <polygon points="80,52 86,67 102,68 90,78 94,94 80,85 66,94 70,78 58,68 74,67" fill="#FCE6A6"/>
+            <text x="80" y="152" font-size="12" font-weight="800" fill="#4A405C" text-anchor="middle">守護界線．找神隊友</text>
+          </svg>
+        `
+      }
+    };
+
+    const CATEGORY_META = {
+      blue:   { label: "🧠 藍色卡｜大腦指揮官", short: "大腦指揮官", banner: "banner-blue", border: "border-blue" },
+      yellow: { label: "💛 黃色卡｜情緒偵探社", short: "情緒偵探社", banner: "banner-yellow", border: "border-yellow" },
+      green:  { label: "🌿 綠色卡｜社交萬事通", short: "社交萬事通", banner: "banner-green", border: "border-green" }
+    };
+
+    /* ==========================================================================
+       三、棋盤設定與玩家狀態
+       ========================================================================== */
+    const LADDERS = { 4: 11, 13: 21, 18: 26 };
+    const SLIDES  = { 14: 6, 23: 15, 28: 19 };
+
+    const TILE_COLORS = {
+      1: 'start',   2: 'blue',    3: 'yellow',  4: 'ladder',  5: 'green',
+      6: 'blue',    7: 'yellow',  8: 'green',   9: 'blue',   10: 'yellow',
+      11: 'green', 12: 'blue',   13: 'ladder', 14: 'slide',  15: 'yellow',
+      16: 'green', 17: 'blue',   18: 'ladder', 19: 'yellow', 20: 'green',
+      21: 'blue',  22: 'yellow', 23: 'slide',  24: 'green',  25: 'blue',
+      26: 'yellow',27: 'green',  28: 'slide',  29: 'blue',   30: 'goal'
+    };
+
+    const TOKEN_EMOJIS = ["🐶", "🐱", "🐢", "🐰", "🐻", "🦊", "🌻", "🍀", "🍎", "☕"];
+
+    let players = [
+      { id: 0, name: "1號夥伴", emoji: "🐶", pos: 1, finished: false },
+      { id: 1, name: "2號夥伴", emoji: "🐱", pos: 1, finished: false },
+      { id: 2, name: "3號夥伴", emoji: "🐢", pos: 1, finished: false },
+      { id: 3, name: "4號夥伴", emoji: "🐰", pos: 1, finished: false }
+    ];
+    let currentTurnIndex = 0;
+    let isAnimating = false;
+    let soundEnabled = true;
+
+    const cardDecks = { blue: [], yellow: [], green: [] };
+    let activeTaskContext = null;
+    let activeSlideTarget = null;
+    let optionsVisible = true;
+    let currentPropTab = "all";
+
+    let draftCount = 4;
+    let draftPlayers = [];
+
+    /* ==========================================================================
+       四、溫暖合成音效（Web Audio API）
+       ========================================================================== */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', volume = 0.14, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const sfx = {
+      diceTick: () => playTone(440 + Math.random() * 160, 0.05, 'triangle', 0.08),
+      step:     () => playTone(523.25, 0.1, 'sine', 0.12),
+      cardPop:  () => { playTone(523.25, 0.16, 'sine', 0.12, 0); playTone(659.25, 0.22, 'sine', 0.12, 0.09); },
+      chimeOk:  () => { playTone(587.33, 0.12, 'sine', 0.11, 0); playTone(783.99, 0.18, 'sine', 0.12, 0.07); },
+      ladderUp: () => { [523.25, 587.33, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'sine', 0.13, i * 0.08)); },
+      slideDown:() => { [587.33, 493.88, 440, 392].forEach((f, i) => playTone(f, 0.18, 'sine', 0.11, i * 0.09)); },
+      win:      () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.35, 'triangle', 0.15, i * 0.1)); }
+    };
+
+    /* ==========================================================================
+       五、S 型棋盤生成與 SVG 梯子／滑梯繪製
+       ========================================================================== */
+    function getGridPosition(tileNum) {
+      const zeroIdx = tileNum - 1;
+      const rowFromBottom = Math.floor(zeroIdx / 5);
+      const colInRow = zeroIdx % 5;
+      const row = 5 - rowFromBottom;
+      const col = (rowFromBottom % 2 === 0) ? colInRow : (4 - colInRow);
+      return { row, col };
+    }
+
+    function getDirectionArrow(tileNum) {
+      if (tileNum === 30) return "🏁";
+      if (tileNum % 5 === 0) return "↑";
+      const rowFromBottom = Math.floor((tileNum - 1) / 5);
+      return (rowFromBottom % 2 === 0) ? "→" : "←";
+    }
+
+    function buildBoard() {
+      const grid = document.getElementById("board-grid");
+      grid.innerHTML = "";
+      const cells = Array.from({ length: 6 }, () => Array(5).fill(null));
+      for (let n = 1; n <= 30; n++) {
+        const { row, col } = getGridPosition(n);
+        cells[row][col] = n;
+      }
+
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 5; c++) {
+          const n = cells[r][c];
+          const type = TILE_COLORS[n];
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          tile.id = `tile-${n}`;
+
+          if (type === "blue") tile.classList.add("tile-blue");
+          else if (type === "yellow") tile.classList.add("tile-yellow");
+          else if (type === "green") tile.classList.add("tile-green");
+          else if (type === "start") tile.classList.add("tile-start");
+          else if (type === "goal") tile.classList.add("tile-goal");
+          else if (type === "ladder") tile.classList.add("tile-ladder", "tile-green");
+          else if (type === "slide") tile.classList.add("tile-slide", "tile-yellow");
+
+          let badgeHTML = "";
+          if (n === 1) badgeHTML = `<span class="tile-badge badge-start">起點</span>`;
+          else if (n === 30) badgeHTML = `<span class="tile-badge badge-goal">終點 🏆</span>`;
+          else if (LADDERS[n]) badgeHTML = `<span class="tile-badge badge-ladder">🪜 爬到 ${LADDERS[n]}</span>`;
+          else if (SLIDES[n]) badgeHTML = `<span class="tile-badge badge-slide">🛝 滑到 ${SLIDES[n]}</span>`;
+          else if (type === "blue") badgeHTML = `<span class="tile-badge badge-blue">大腦</span>`;
+          else if (type === "yellow") badgeHTML = `<span class="tile-badge badge-yellow">情緒</span>`;
+          else if (type === "green") badgeHTML = `<span class="tile-badge badge-green">社交</span>`;
+
+          tile.innerHTML = `
+            <div class="tile-header">
+              <div class="tile-num-group">
+                <span class="tile-num">${n}</span>
+                <span class="tile-arrow">${getDirectionArrow(n)}</span>
+              </div>
+              ${badgeHTML}
+            </div>
+            <div class="tokens-wrap" id="tokens-${n}"></div>
+          `;
+          grid.appendChild(tile);
+        }
+      }
+
+      renderTokensOnBoard();
+      requestAnimationFrame(drawLaddersAndSlides);
+    }
+
+    function drawLaddersAndSlides() {
+      const svg = document.getElementById("board-svg");
+      const area = document.getElementById("board-area");
+      const areaRect = area.getBoundingClientRect();
+      if (!areaRect.width || !areaRect.height) return;
+
+      svg.setAttribute("viewBox", `0 0 ${areaRect.width} ${areaRect.height}`);
+      svg.innerHTML = `
+        <defs>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3A2F24" flood-opacity="0.22"/>
+          </filter>
+        </defs>
+      `;
+
+      const getTileCenter = (num) => {
+        const el = document.getElementById(`tile-${num}`);
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.left - areaRect.left + r.width / 2,
+          y: r.top - areaRect.top + r.height * 0.56
+        };
+      };
+
+      // 畫梯子
+      Object.entries(LADDERS).forEach(([fromStr, toStr]) => {
+        const p1 = getTileCenter(Number(fromStr));
+        const p2 = getTileCenter(Number(toStr));
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 10) return;
+
+        const shrink = 0.08;
+        const sx = p1.x + dx * shrink;
+        const sy = p1.y + dy * shrink;
+        const ex = p2.x - dx * shrink;
+        const ey = p2.y - dy * shrink;
+
+        const ux = dx / len;
+        const uy = dy / len;
+        const px = -uy * 13;
+        const py = ux * 13;
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("filter", "url(#softShadow)");
+        g.setAttribute("opacity", "0.86");
+
+        [1, -1].forEach((side) => {
+          const rail = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          rail.setAttribute("x1", sx + px * side);
+          rail.setAttribute("y1", sy + py * side);
+          rail.setAttribute("x2", ex + px * side);
+          rail.setAttribute("y2", ey + py * side);
+          rail.setAttribute("stroke", "#8F6138");
+          rail.setAttribute("stroke-width", "6");
+          rail.setAttribute("stroke-linecap", "round");
+          g.appendChild(rail);
+        });
+
+        const usableLen = Math.hypot(ex - sx, ey - sy);
+        const steps = Math.max(4, Math.floor(usableLen / 24));
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const cx = sx + (ex - sx) * t;
+          const cy = sy + (ey - sy) * t;
+          const rung = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          rung.setAttribute("x1", cx - px);
+          rung.setAttribute("y1", cy - py);
+          rung.setAttribute("x2", cx + px);
+          rung.setAttribute("y2", cy + py);
+          rung.setAttribute("stroke", "#B38052");
+          rung.setAttribute("stroke-width", "4.5");
+          rung.setAttribute("stroke-linecap", "round");
+          g.appendChild(rung);
+        }
+        svg.appendChild(g);
+      });
+
+      // 畫滑梯
+      Object.entries(SLIDES).forEach(([fromStr, toStr]) => {
+        const p1 = getTileCenter(Number(fromStr));
+        const p2 = getTileCenter(Number(toStr));
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 10) return;
+
+        const shrink = 0.08;
+        const sx = p1.x + dx * shrink;
+        const sy = p1.y + dy * shrink;
+        const ex = p2.x - dx * shrink;
+        const ey = p2.y - dy * shrink;
+
+        const mx = (sx + ex) / 2;
+        const my = (sy + ey) / 2;
+        const nx = (-dy / len) * 34;
+        const ny = (dx / len) * 34;
+        const cpx = mx + nx;
+        const cpy = my + ny;
+
+        const d = `M ${sx} ${sy} Q ${cpx} ${cpy} ${ex} ${ey}`;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("filter", "url(#softShadow)");
+        g.setAttribute("opacity", "0.84");
+
+        const pathOuter = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        pathOuter.setAttribute("d", d);
+        pathOuter.setAttribute("fill", "none");
+        pathOuter.setAttribute("stroke", "#CC7A66");
+        pathOuter.setAttribute("stroke-width", "16");
+        pathOuter.setAttribute("stroke-linecap", "round");
+        g.appendChild(pathOuter);
+
+        const pathInner = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        pathInner.setAttribute("d", d);
+        pathInner.setAttribute("fill", "none");
+        pathInner.setAttribute("stroke", "#FFF5F0");
+        pathInner.setAttribute("stroke-width", "3.5");
+        pathInner.setAttribute("stroke-dasharray", "8 9");
+        pathInner.setAttribute("stroke-linecap", "round");
+        g.appendChild(pathInner);
+
+        const angle = Math.atan2(ey - cpy, ex - cpx);
+        const arrowLen = 15;
+        const a1x = ex - arrowLen * Math.cos(angle - Math.PI / 5);
+        const a1y = ey - arrowLen * Math.sin(angle - Math.PI / 5);
+        const a2x = ex - arrowLen * Math.cos(angle + Math.PI / 5);
+        const a2y = ey - arrowLen * Math.sin(angle + Math.PI / 5);
+
+        const arrow = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        arrow.setAttribute("points", `${a1x},${a1y} ${ex},${ey} ${a2x},${a2y}`);
+        arrow.setAttribute("fill", "none");
+        arrow.setAttribute("stroke", "#9E4C3A");
+        arrow.setAttribute("stroke-width", "5");
+        arrow.setAttribute("stroke-linecap", "round");
+        arrow.setAttribute("stroke-linejoin", "round");
+        g.appendChild(arrow);
+
+        svg.appendChild(g);
+      });
+    }
+
+    window.addEventListener("resize", () => requestAnimationFrame(drawLaddersAndSlides));
+
+    /* ==========================================================================
+       六、棋子、右側邊欄與骰子繪製
+       ========================================================================== */
+    function renderTokensOnBoard(hoppingPlayerId = null) {
+      for (let n = 1; n <= 30; n++) {
+        const container = document.getElementById(`tokens-${n}`);
+        if (container) container.innerHTML = "";
+      }
+
+      const activePlayer = players[currentTurnIndex];
+      players.forEach((p) => {
+        const container = document.getElementById(`tokens-${p.pos}`);
+        if (!container) return;
+        const token = document.createElement("div");
+        token.className = "board-token";
+        if (activePlayer && p.id === activePlayer.id) token.classList.add("is-current");
+        if (p.id === hoppingPlayerId) token.classList.add("hopping");
+        token.textContent = p.emoji;
+        token.title = p.name;
+        container.appendChild(token);
+      });
+    }
+
+    function renderSidebar() {
+      const p = players[currentTurnIndex];
+      document.getElementById("turn-counter").textContent = `第 ${currentTurnIndex + 1} / ${players.length} 順位`;
+      document.getElementById("current-avatar").textContent = p.emoji;
+      document.getElementById("current-name").textContent = p.name;
+
+      let posDesc = `第 ${p.pos} 格`;
+      if (p.pos === 1) posDesc += "（起點）";
+      else if (p.pos === 30) posDesc += "（終點 🏆）";
+      document.getElementById("current-pos").textContent = `目前位置：${posDesc}`;
+
+      const grid = document.getElementById("players-grid");
+      grid.innerHTML = "";
+      grid.classList.toggle("single-col", players.length <= 4);
+      document.getElementById("player-count-badge").textContent = `共 ${players.length} 位`;
+
+      players.forEach((pl, idx) => {
+        const card = document.createElement("div");
+        card.className = "player-mini-card";
+        if (idx === currentTurnIndex) card.classList.add("active");
+        if (pl.finished) card.classList.add("finished");
+        card.innerHTML = `
+          <div class="mini-emoji">${pl.emoji}</div>
+          <div class="mini-meta">
+            <div class="mini-name">${escapeHTML(pl.name)}</div>
+            <div class="mini-pos">${pl.finished ? "🏆 已達終點" : `第 ${pl.pos} 格`}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    const DICE_PATTERNS = {
+      1: [4], 2: [2, 6], 3: [2, 4, 6],
+      4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+    };
+
+    function renderDiceFace(num) {
+      const el = document.getElementById("dice-visual");
+      el.innerHTML = "";
+      const activePips = DICE_PATTERNS[num] || [4];
+      for (let i = 0; i < 9; i++) {
+        const pip = document.createElement("span");
+        pip.className = "pip";
+        if (activePips.includes(i)) {
+          pip.classList.add("on");
+          if (num === 1) pip.classList.add("one-pip");
+        }
+        el.appendChild(pip);
+      }
+    }
+
+    /* ==========================================================================
+       七、擲骰子與棋子移動流程
+       ========================================================================== */
+    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    async function handleRollDice() {
+      if (isAnimating) return;
+      if (players.every((p) => p.finished)) {
+        openModal("win-modal");
+        return;
+      }
+
+      isAnimating = true;
+      setControlsDisabled(true);
+
+      const player = players[currentTurnIndex];
+      const diceVisual = document.getElementById("dice-visual");
+      const statusText = document.getElementById("dice-status");
+
+      diceVisual.classList.add("rolling");
+      statusText.textContent = "骰子滾動中...";
+
+      for (let i = 0; i < 8; i++) {
+        renderDiceFace(Math.floor(Math.random() * 6) + 1);
+        sfx.diceTick();
+        await sleep(85);
+      }
+
+      const roll = Math.floor(Math.random() * 6) + 1;
+      diceVisual.classList.remove("rolling");
+      renderDiceFace(roll);
+      statusText.textContent = `擲出了 ${roll} 點！前進 ${roll} 格`;
+
+      await sleep(420);
+
+      const targetPos = Math.min(30, player.pos + roll);
+      while (player.pos < targetPos) {
+        player.pos += 1;
+        highlightActiveTile(player.pos);
+        renderTokensOnBoard(player.id);
+        renderSidebar();
+        sfx.step();
+        await sleep(340);
+      }
+
+      clearTileHighlights();
+      await sleep(220);
+
+      const landed = player.pos;
+
+      if (landed === 30) {
+        player.finished = true;
+        renderSidebar();
+        sfx.win();
+        showWinModal(player);
+        return;
+      }
+
+      if (LADDERS[landed]) {
+        const dest = LADDERS[landed];
+        const randomColor = ["blue", "yellow", "green"][Math.floor(Math.random() * 3)];
+        sfx.cardPop();
+        openTaskModal({ mode: "ladder", color: randomColor, tileNum: landed, ladderTo: dest });
+        return;
+      }
+
+      if (SLIDES[landed]) {
+        const dest = SLIDES[landed];
+        sfx.slideDown();
+        openSlideModal(landed, dest);
+        return;
+      }
+
+      const tileColor = TILE_COLORS[landed];
+      if (tileColor === "blue" || tileColor === "yellow" || tileColor === "green") {
+        sfx.cardPop();
+        openTaskModal({ mode: "tile", color: tileColor, tileNum: landed });
+        return;
+      }
+
+      advanceTurn();
+    }
+
+    function highlightActiveTile(num) {
+      clearTileHighlights();
+      const el = document.getElementById(`tile-${num}`);
+      if (el) el.classList.add("tile-active-step");
+    }
+
+    function clearTileHighlights() {
+      document.querySelectorAll(".tile-active-step").forEach((el) => el.classList.remove("tile-active-step"));
+    }
+
+    function advanceTurn() {
+      let nextIdx = currentTurnIndex;
+      for (let i = 1; i <= players.length; i++) {
+        const candidate = (currentTurnIndex + i) % players.length;
+        if (!players[candidate].finished) {
+          nextIdx = candidate;
+          break;
+        }
+      }
+      currentTurnIndex = nextIdx;
+      isAnimating = false;
+      setControlsDisabled(false);
+      document.getElementById("dice-status").textContent = `輪到 ${players[currentTurnIndex].name} 擲骰子`;
+      renderTokensOnBoard();
+      renderSidebar();
+    }
+
+    function setControlsDisabled(disabled) {
+      document.getElementById("btn-roll").disabled = disabled;
+    }
+
+    /* ==========================================================================
+       八、三色任務卡與「回答小幫手選項」渲染
+       ========================================================================== */
+    function drawQuestion(color) {
+      if (cardDecks[color].length === 0) {
+        const indices = QUESTION_BANK[color].map((_, idx) => idx);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        cardDecks[color] = indices;
+      }
+      return QUESTION_BANK[color][cardDecks[color].pop()];
+    }
+
+    function renderQuestionContent(question, color) {
+      document.getElementById("task-title").textContent = question.title;
+      document.getElementById("task-diff-badge").style.display = question.isHard ? "inline-block" : "none";
+
+      const contentEl = document.getElementById("task-content");
+      contentEl.textContent = question.text;
+      contentEl.className = `card-question-text ${CATEGORY_META[color].border}`;
+
+      // 對應超能力道具快捷條
+      const propBar = document.getElementById("prop-shortcut-bar");
+      if (question.relatedProp && PROPS_DATA[question.relatedProp]) {
+        const prop = PROPS_DATA[question.relatedProp];
+        propBar.style.display = "flex";
+        document.getElementById("prop-shortcut-text").textContent = `💡 這題可以搭配「${prop.name}」一起思考喔！`;
+        document.getElementById("btn-open-specific-prop").onclick = () => openPropsModal(prop.id);
+      } else {
+        propBar.style.display = "none";
+      }
+
+      // 回答小幫手選項（預設顯示，方便能力較弱成員直接點選獲得成就感）
+      optionsVisible = true;
+      updateOptionsVisibilityUI();
+      const optionsList = document.getElementById("options-list");
+      const feedbackEl = document.getElementById("option-feedback");
+      optionsList.innerHTML = "";
+      feedbackEl.className = "option-feedback";
+      feedbackEl.textContent = "";
+
+      (question.options || []).forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          optionsList.querySelectorAll(".option-btn").forEach((b) => {
+            b.classList.remove("selected-good", "selected-guide");
+          });
+          btn.classList.add(opt.isGuide ? "selected-guide" : "selected-good");
+          feedbackEl.textContent = opt.feedback;
+          feedbackEl.className = `option-feedback show ${opt.isGuide ? "guide-tone" : ""}`;
+          sfx.chimeOk();
+        });
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function updateOptionsVisibilityUI() {
+      const list = document.getElementById("options-list");
+      const btn = document.getElementById("btn-toggle-options");
+      list.style.display = optionsVisible ? "flex" : "none";
+      btn.textContent = optionsVisible ? "🙈 先隱藏選項（自由發揮）" : "💡 顯示參考選項";
+    }
+
+    document.getElementById("btn-toggle-options").addEventListener("click", () => {
+      optionsVisible = !optionsVisible;
+      updateOptionsVisibilityUI();
+    });
+
+    function openTaskModal({ mode, color, tileNum = null, ladderTo = null }) {
+      activeTaskContext = { mode, color, tileNum, ladderTo };
+      const meta = CATEGORY_META[color];
+      const question = drawQuestion(color);
+
+      const banner = document.getElementById("task-banner");
+      banner.className = `modal-banner ${mode === "ladder" ? "banner-ladder" : meta.banner}`;
+
+      document.getElementById("task-banner-title").textContent =
+        mode === "ladder" ? `🪜 梯子好運挑戰｜${meta.short}` : meta.label;
+
+      document.getElementById("task-banner-tag").textContent =
+        mode === "ladder"
+          ? `第 ${tileNum} 格 ➔ 第 ${ladderTo} 格`
+          : mode === "manual"
+            ? "團體自由抽卡"
+            : `第 ${tileNum} 格任務`;
+
+      const ladderNote = document.getElementById("ladder-note");
+      if (mode === "ladder") {
+        ladderNote.style.display = "flex";
+        document.getElementById("ladder-note-text").textContent =
+          `太幸運了！從第 ${tileNum} 格遇到好運梯子，完成這題任務就可以往上爬到第 ${ladderTo} 格！`;
+      } else {
+        ladderNote.style.display = "none";
+      }
+
+      renderQuestionContent(question, color);
+
+      const confirmBtn = document.getElementById("btn-complete-task");
+      if (mode === "ladder") {
+        confirmBtn.textContent = "完成任務，往上爬！ 🪜";
+        confirmBtn.className = "btn-primary-lg ladder-btn";
+      } else if (mode === "manual") {
+        confirmBtn.textContent = "完成分享，關閉卡片";
+        confirmBtn.className = "btn-primary-lg";
+      } else {
+        confirmBtn.textContent = "完成分享，換下一位";
+        confirmBtn.className = "btn-primary-lg";
+      }
+
+      openModal("task-modal");
+    }
+
+    document.getElementById("btn-reroll-card").addEventListener("click", () => {
+      if (!activeTaskContext) return;
+      const q = drawQuestion(activeTaskContext.color);
+      renderQuestionContent(q, activeTaskContext.color);
+      sfx.cardPop();
+    });
+
+    document.getElementById("btn-complete-task").addEventListener("click", async () => {
+      const ctx = activeTaskContext;
+      closeModal("task-modal");
+      if (!ctx) return;
+      if (ctx.mode === "manual") return;
+
+      if (ctx.mode === "ladder") {
+        const player = players[currentTurnIndex];
+        sfx.ladderUp();
+        player.pos = ctx.ladderTo;
+        highlightActiveTile(player.pos);
+        renderTokensOnBoard(player.id);
+        renderSidebar();
+        document.getElementById("dice-status").textContent = `${player.name} 順利爬到第 ${ctx.ladderTo} 格！`;
+        await sleep(750);
+        clearTileHighlights();
+      }
+      advanceTurn();
+    });
+
+    /* ==========================================================================
+       九、超能力道具區視窗邏輯
+       ========================================================================== */
+    function openPropsModal(tabKey = "all") {
+      currentPropTab = tabKey;
+      renderPropsModal();
+      openModal("props-modal");
+    }
+
+    function renderPropsModal() {
+      document.querySelectorAll("#props-tabs .prop-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.prop === currentPropTab);
+      });
+
+      const container = document.getElementById("props-content-area");
+      container.innerHTML = "";
+
+      if (currentPropTab === "all") {
+        const grid = document.createElement("div");
+        grid.className = "props-grid-view";
+        Object.values(PROPS_DATA).forEach((prop) => {
+          const card = buildPropCardElement(prop, false);
+          card.addEventListener("click", () => {
+            currentPropTab = prop.id;
+            renderPropsModal();
+          });
+          grid.appendChild(card);
+        });
+        container.appendChild(grid);
+      } else {
+        const prop = PROPS_DATA[currentPropTab] || PROPS_DATA.redwhite;
+        container.appendChild(buildPropCardElement(prop, true));
+      }
+    }
+
+    function buildPropCardElement(prop, isSingleZoom) {
+      const card = document.createElement("div");
+      card.className = `prop-card ${isSingleZoom ? "single-zoom" : ""}`;
+      card.innerHTML = `
+        <div class="prop-svg-box">${prop.svg}</div>
+        <div class="prop-text-box">
+          <div class="prop-name">${prop.name}</div>
+          <div class="prop-subtitle">${prop.subtitle}</div>
+          <ul class="prop-steps">
+            ${prop.steps.map((s) => `<li>${s}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+      return card;
+    }
+
+    document.querySelectorAll("#props-tabs .prop-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPropTab = btn.dataset.prop;
+        renderPropsModal();
+      });
+    });
+
+    document.getElementById("btn-open-props-sidebar").addEventListener("click", () => openPropsModal("all"));
+    document.getElementById("btn-props-in-task").addEventListener("click", () => {
+      const preferred = (activeTaskContext && QUESTION_BANK[activeTaskContext.color])
+        ? "all"
+        : "all";
+      openPropsModal(preferred);
+    });
+    document.getElementById("btn-props-in-slide").addEventListener("click", () => openPropsModal("all"));
+    document.getElementById("btn-close-props").addEventListener("click", () => closeModal("props-modal"));
+
+    // 點擊道具視窗外部背景也能關閉
+    document.getElementById("props-modal").addEventListener("click", (e) => {
+      if (e.target.id === "props-modal") closeModal("props-modal");
+    });
+
+    /* ==========================================================================
+       十、滑梯視窗（附參考句型選項）
+       ========================================================================== */
+    function openSlideModal(fromTile, toTile) {
+      activeSlideTarget = toTile;
+      document.getElementById("slide-tag").textContent = `第 ${fromTile} 格 ➔ 第 ${toTile} 格`;
+
+      const list = document.getElementById("slide-options-list");
+      const fb = document.getElementById("slide-option-feedback");
+      list.innerHTML = "";
+      fb.className = "option-feedback";
+      fb.textContent = "";
+
+      SLIDE_HELPER_OPTIONS.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          list.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("selected-good"));
+          btn.classList.add("selected-good");
+          fb.textContent = opt.feedback;
+          fb.className = "option-feedback show";
+          sfx.chimeOk();
+        });
+        list.appendChild(btn);
+      });
+
+      openModal("slide-modal");
+    }
+
+    document.getElementById("btn-confirm-slide").addEventListener("click", async () => {
+      closeModal("slide-modal");
+      const player = players[currentTurnIndex];
+      if (activeSlideTarget !== null) {
+        player.pos = activeSlideTarget;
+        sfx.step();
+        highlightActiveTile(player.pos);
+        renderTokensOnBoard(player.id);
+        renderSidebar();
+        document.getElementById("dice-status").textContent = `${player.name} 重新整理，回到第 ${activeSlideTarget} 格`;
+        await sleep(700);
+        clearTileHighlights();
+      }
+      activeSlideTarget = null;
+      advanceTurn();
+    });
+
+    /* ==========================================================================
+       十一、手動抽卡、慶祝終點與玩家設定（1~10位）
+       ========================================================================== */
+    document.querySelectorAll(".btn-card-draw").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.cardPop();
+        openTaskModal({ mode: "manual", color: btn.dataset.color });
+      });
+    });
+
+    function showWinModal(player) {
+      document.getElementById("win-avatar").textContent = player.emoji;
+      document.getElementById("win-title").textContent = `恭喜 ${player.name} 抵達終點！`;
+      const allDone = players.every((p) => p.finished);
+      document.getElementById("btn-continue-others").style.display = allDone ? "none" : "inline-block";
+      openModal("win-modal");
+    }
+
+    document.getElementById("btn-continue-others").addEventListener("click", () => {
+      closeModal("win-modal");
+      advanceTurn();
+    });
+
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      closeModal("win-modal");
+      resetGamePositions();
+    });
+
+    function openSetupModal(allowCancel = true) {
+      draftCount = players.length;
+      draftPlayers = Array.from({ length: 10 }, (_, i) => {
+        if (players[i]) return { name: players[i].name, emoji: players[i].emoji };
+        return { name: `${i + 1}號夥伴`, emoji: TOKEN_EMOJIS[i] };
+      });
+      document.getElementById("btn-cancel-setup").style.display = allowCancel ? "inline-block" : "none";
+      renderSetupUI();
+      openModal("setup-modal");
+    }
+
+    function renderSetupUI() {
+      const countBar = document.getElementById("setup-count-bar");
+      countBar.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement("button");
+        btn.className = `count-chip ${i === draftCount ? "selected" : ""}`;
+        btn.textContent = i;
+        btn.addEventListener("click", () => {
+          draftCount = i;
+          renderSetupUI();
+        });
+        countBar.appendChild(btn);
+      }
+
+      const grid = document.getElementById("setup-players-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < draftCount; i++) {
+        const row = document.createElement("div");
+        row.className = "setup-row";
+
+        const emojiBtn = document.createElement("button");
+        emojiBtn.className = "setup-emoji-btn";
+        emojiBtn.title = "點擊切換棋子圖案";
+        emojiBtn.textContent = draftPlayers[i].emoji;
+        emojiBtn.addEventListener("click", () => {
+          const curIdx = TOKEN_EMOJIS.indexOf(draftPlayers[i].emoji);
+          draftPlayers[i].emoji = TOKEN_EMOJIS[(curIdx + 1) % TOKEN_EMOJIS.length];
+          emojiBtn.textContent = draftPlayers[i].emoji;
+        });
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "setup-name-input";
+        input.maxLength = 14;
+        input.value = draftPlayers[i].name;
+        input.placeholder = `${i + 1}號夥伴`;
+        input.addEventListener("input", (e) => {
+          draftPlayers[i].name = e.target.value;
+        });
+
+        row.appendChild(emojiBtn);
+        row.appendChild(input);
+        grid.appendChild(row);
+      }
+    }
+
+    document.getElementById("btn-start-game").addEventListener("click", () => {
+      players = draftPlayers.slice(0, draftCount).map((dp, idx) => ({
+        id: idx,
+        name: dp.name.trim() || `${idx + 1}號夥伴`,
+        emoji: dp.emoji,
+        pos: 1,
+        finished: false
+      }));
+      closeModal("setup-modal");
+      resetGamePositions();
+    });
+
+    document.getElementById("btn-cancel-setup").addEventListener("click", () => closeModal("setup-modal"));
+
+    function resetGamePositions() {
+      players.forEach((p) => { p.pos = 1; p.finished = false; });
+      currentTurnIndex = 0;
+      isAnimating = false;
+      setControlsDisabled(false);
+      clearTileHighlights();
+      renderDiceFace(1);
+      document.getElementById("dice-status").textContent = "準備好就可以擲骰子囉";
+      renderTokensOnBoard();
+      renderSidebar();
+    }
+
+    /* ==========================================================================
+       十二、通用工具與事件初始化
+       ========================================================================== */
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.getElementById("btn-roll").addEventListener("click", handleRollDice);
+    document.getElementById("btn-open-setup").addEventListener("click", () => openSetupModal(true));
+    document.getElementById("btn-open-guide").addEventListener("click", () => openModal("guide-modal"));
+    document.getElementById("btn-close-guide").addEventListener("click", () => closeModal("guide-modal"));
+
+    document.getElementById("btn-reset-game").addEventListener("click", () => {
+      if (confirm("確定要將所有夥伴的棋子重置回第 1 格，重新開始這一局嗎？")) {
+        resetGamePositions();
+      }
+    });
+
+    document.getElementById("btn-toggle-sound").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+    });
+
+    buildBoard();
+    renderDiceFace(1);
+    renderSidebar();
+    openSetupModal(true);
+  </script>
+</body>
+</html>
